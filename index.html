@@ -473,7 +473,7 @@ html.xmas #haloMsg{background:#14261b;border-color:#e0262b;box-shadow:0 0 14px r
 </head><body><div id="app"><div class="c"><h2>NeroRPG</h2><p class="mu">Carregando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const VERSAO='0.5.11';const CRED=`<div class="cred" title="NeroRPG v${VERSAO}">criadora Tan · v${VERSAO}</div>`;
+const VERSAO='0.5.12';const CRED=`<div class="cred" title="NeroRPG v${VERSAO}">criadora Tan · v${VERSAO}</div>`;
 
 const SUPA_URL="https://tdfemtmsiftgawegthch.supabase.co",SUPA_KEY="sb_publishable_5qJOGieP23TtPunOh41z6g_l1gpxZpx";
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1543,10 +1543,10 @@ function novaMacro(eid){const mx=eid?macros.find(x=>x.id===eid):null;const o=doc
 o.innerHTML=`<div class=card style="max-height:90vh;overflow:auto"><h3>${mx?'Editar macro':'Nova macro'}</h3><label>Nome (sem espaços)</label><input id=mN><label>Texto da macro</label><textarea id=mT style="min-height:90px" placeholder="Ex.: Ataquei! //1d20+@Força//   ou   /r 1d20+@Força"></textarea><div id=mA class=acx></div>${ehM()?`<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type=checkbox id=mP style="width:auto;margin:0"> Pública (todos podem usar)</label>`:`<p class=mu>Esta macro será só sua. Macros públicas são criadas pelo Mestre ou Co-GM.</p>`}<label>Prévia (dados rolam de verdade, só para testar)</label><div id=mV class=ch></div><button class=s id=mR style="width:100%;margin-top:6px">🎲 Testar de novo</button><div class=row style="margin-top:12px"><button class=s id=mC>Cancelar</button><button id=mS>Salvar</button></div></div>`;
 document.body.appendChild(o);const q=s=>o.querySelector(s),T=q('#mT'),A=q('#mA');
 const pv=()=>{const tx=T.value.trim(),e=q('#mV'),p=persFala();if(!tx){e.className='ch';e.textContent='Escreva o texto para ver a prévia.';return}
-const c=tx.match(/^\/(r|dano|cura)(\s|$)/i);if(c){let h2;if(c[1].toLowerCase()==='r'){const t=tentaAt(tx.slice(2)),r=t.erro?null:rolar(t.s);h2=r?['ok','🎲 '+esc(r.txt)]:['er','⚠️ '+esc(t.erro||'Expressão de dados inválida.')]}else{const a=danoPlan(tx);h2=a.erro?['er','⚠️ '+esc(a.erro)]:['ok',esc(a.msg)+' (só prévia, nada foi aplicado)']}e.className='ch '+h2[0];e.innerHTML=h2[1];return}
+const c=tx.match(/^\/(r|dano|cura)(\s|$)/i);if(c){let h2;if(c[1].toLowerCase()==='r'){const t=tentaAt(tx.slice(2)),r=t.erro?null:rolar(t.s);h2=r?['ok',dadoIn('🎲 '+esc(r.txt))]:['er','⚠️ '+esc(t.erro||'Expressão de dados inválida.')]}else{const a=danoPlan(tx);h2=a.erro?['er','⚠️ '+esc(a.erro)]:['ok',esc(a.msg)+' (só prévia, nada foi aplicado)']}e.className='ch '+h2[0];e.innerHTML=h2[1];return}
 const bad=[...tx.matchAll(/\/\/((?:[^/]|\/(?!\/))+)\/\//g)].map(m=>tentaAt(m[1])).filter((t,i)=>t.erro||!rolar(t.s));
 e.className='ch '+(bad.length?'er':'ok');e.style.whiteSpace='pre-wrap';
-e.innerHTML=(bad.length?bad.map(t=>'⚠️ '+esc(t.erro||'Dado inválido')).join('<br>')+'<hr>':'')+fmt(processa(tx))+(p&&/@/.test(tx)?'<div class=mu style="margin-top:6px">Ficha usada: '+esc(p.nome)+'</div>':'')};
+e.innerHTML=(bad.length?bad.map(t=>'⚠️ '+esc(t.erro||'Dado inválido')).join('<br>')+'<hr>':'')+dadoIn(fmt(processa(tx)))+(p&&/@/.test(tx)?'<div class=mu style="margin-top:6px">Ficha usada: '+esc(p.nome)+'</div>':'')};
 T._pv=pv;T.oninput=()=>{pv();acLista(T,A)};T.onblur=()=>setTimeout(acFecha,150);if(mx){q('#mN').value=mx.nome;T.value=mx.texto;if(q('#mP'))q('#mP').checked=!!mx.publica}q('#mR').onclick=pv;pv();
 q('#mC').onclick=()=>{acFecha();o.remove()};
 q('#mS').onclick=async()=>{const n=q('#mN').value.replace(/\s+/g,''),t=T.value.trim();if(!n||!t)return alert('Preencha o nome e o texto da macro.');const pub=ehM()&&!!q('#mP')&&q('#mP').checked;try{if(mx)await db.doc('campanhas/'+cid+'/macros/'+mx.id).update({nome:n,texto:t,publica:pub});else await db.collection('campanhas/'+cid+'/macros').add({nome:n,texto:t,dono:uid,publica:pub})}catch(e){return alert('Não foi possível salvar a macro.')}acFecha();o.remove()}}
@@ -1614,7 +1614,7 @@ function at(){const t=nx();if(t==null)return 0;if(t==='('){const v=ex();if(pk()=
 const r=ex();return isFinite(r)?Math.round(r*100)/100:0}
 function recalc(p){document.querySelectorAll('.cv').forEach(e=>{const[a,b]=e.dataset.f.split('-');e.textContent=calcF(modP(p).secoes[a].campos[b].f,p,0)})}
 function expRoll(t,p,x){return String(t).replace(/\[([^\]]+)\]/g,(a,n)=>Math.round(valCampo(n.trim(),p,0))).replace(/\{v\}/g,x.v).replace(/\{m\}/g,x.m).replace(/\+-/g,'-').replace(/--/g,'+')}
-function rolaCampo(t,p,x,tit){const r=rolar(expRoll(t,p,x));if(!r)return alert('A regra de dado deste campo está inválida: '+t);enviarMsg({tipo:'pers',nome:p.nome},tit+' — '+r.txt,1);alert('Resultado enviado ao chat: '+r.txt)}
+function rolaCampo(t,p,x,tit){const r=rolar(expRoll(t,p,x));if(!r)return alert('A regra de dado deste campo está inválida: '+t);enviarMsg({tipo:'pers',nome:p.nome},tit+' — '+r.txt,1);alert('Resultado enviado ao chat: '+r.t)}
 function rolarCalc(i,j){const p=pers.find(x=>x.id===ativo),c=modP(p).secoes[i].campos[j];rolaCampo(c.r,p,{v:0,m:0},'Teste de '+c.n)}
 const extraCalc=(i,j,c)=>`<div class=row style=\"margin-top:4px\"><input value=\"${esc(c.f||'')}\" maxlength=300 oninput=\"mod.secoes[${i}].campos[${j}].f=this.value\" placeholder=\"Conta. Ex.: [Treino]+[Extra]\"><input value=\"${esc(c.r||'')}\" maxlength=200 oninput=\"mod.secoes[${i}].campos[${j}].r=this.value\" placeholder=\"Dado (opcional). Ex.: [Agilidade]d20kh1+[Total]\"></div>`;
 const REGRAS=[['','D&D / Pathfinder: d20 + modificador'],['{v}d20kh1','Ordem Paranormal: rola tantos d20 quanto o atributo e fica com o maior'],['d20','d20 simples (sem somar nada)'],['1d6+{v}','3D&T: 1d6 + atributo'],['2d6+{v}','2d6 + atributo (estilo Apocalypse World)']];let regraCustom=false;
